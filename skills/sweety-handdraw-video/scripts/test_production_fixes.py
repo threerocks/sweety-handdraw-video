@@ -40,8 +40,10 @@ class InkCornerTests(unittest.TestCase):
                 metadata=stroke_assets.build_illustration(name,root/'source.png',240,240,
                     parts=[{'id':'contour','polygon':[[0,0],[1,0],[1,1],[0,1]]}],outline_mask_path=root/'outline.png',seconds=10,
                     drawing={'texture':texture})
-                maps=np.load(root/f'{name}.npz');drawn=np.isfinite(maps['ink'])
-                distances,_=match_reveal_to_tip(metadata,maps['ink'],drawn,{'ink'})
+                with np.load(root/f'{name}.npz') as maps:
+                    ink=maps['ink']
+                drawn=np.isfinite(ink)
+                distances,_=match_reveal_to_tip(metadata,ink,drawn,{'ink'})
                 self.assertLess(distances.max(),9.)
                 self.assertEqual(metadata['drawability']['drawn_stroke_count'],metadata['drawability']['stroke_count'])
             original=np.array(image)[:,:,3]>0
