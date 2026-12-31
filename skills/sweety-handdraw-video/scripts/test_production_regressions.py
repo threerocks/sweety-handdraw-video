@@ -17,9 +17,9 @@ class ProductionRegressions(unittest.TestCase):
             source=root/'figure.png';image.save(source)
             whole=[[0,0],[1,0],[1,1],[0,1]];arm=[[.26,.32],[.8,.32],[.8,.56],[.26,.56]]
             meta=stroke_assets.build_illustration('parts',source,90,90,parts=[{'id':'torso','polygon':whole,'exclude_polygons':[arm]},{'id':'arm','polygon':arm}])
-            maps=np.load(root/'parts.npz')
-            self.assertEqual(maps['owners'][38,45],1)
-            self.assertGreaterEqual(float(maps['color'][38,45])+1e-7,meta['parts'][1]['fill_start'])
+            with np.load(root/'parts.npz') as maps:
+                self.assertEqual(maps['owners'][38,45],1)
+                self.assertGreaterEqual(float(maps['color'][38,45])+1e-7,meta['parts'][1]['fill_start'])
 
     def test_short_caption_beat_can_share_longer_visual_group(self):
         with tempfile.TemporaryDirectory() as directory:

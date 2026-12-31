@@ -125,7 +125,8 @@ class Renderer:
         self.starts=[page['start'] for page in self.timeline['pages']]
         assets=self.work/'assets'
         self.artwork=LazyAssets(lambda name:Image.open(assets/f'{name}.png').convert('RGBA'))
-        self.pixels=LazyAssets(lambda name:np.array(self.artwork[name]))
+        # Capturing self here would keep the renderer and its open NPZ files alive until cyclic GC.
+        self.pixels=LazyAssets(lambda name, artwork=self.artwork:np.array(artwork[name]))
         self.maps=LazyAssets(lambda name:np.load(assets/f'{name}.npz'))
         self.layered={name for name in self.timeline['assets'] if (assets/f'{name}-line.png').exists()}
         self.layers=LazyAssets(lambda name:illustration_layers.load(assets,name))
